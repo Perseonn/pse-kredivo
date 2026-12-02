@@ -290,7 +290,7 @@ function pse_kredivo_init() {
             $data = json_decode( $response_body, true );
 
             if ( empty( $data ) ) {
-                error_log( 'KREDIVO STATUS CHECK INVALID RESPONSE: ' . $response_body );
+                error_log('KREDIVO STATUS CHECK: Invalid API response received.');
                 return false;
             }
 
