@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Custom Kredivo Direct Payment Gateway
  * Description: Custom Kredivo payment gateway using Direct API.
- * Version: 2026-10-20 (Bismillah, I'm not a coder)
+ * Version: 2026-12-02 (Bismillah, I'm not a coder)
  * Author: Perseonn Balthasaar
  */
 
@@ -154,11 +154,11 @@ function pse_kredivo_init() {
             }
 
             // 2026-02-27 Update: Log the item total
-            error_log('KREDIVO ITEMS DEBUG: ' . wp_json_encode([
-                'items'       => $items,
-                'items_total' => $items_total,
-                'order_total' => (int) $order->get_total(),
-            ]));
+            //error_log('KREDIVO ITEMS DEBUG: ' . wp_json_encode([
+            //    'items'       => $items,
+            //    'items_total' => $items_total,
+            //    'order_total' => (int) $order->get_total(),
+            //]));
             return $items;
         }
 
@@ -212,10 +212,10 @@ function pse_kredivo_init() {
             ];
 
             //2025-02-05 Update: Add logging of what being sent
-            error_log('KREDIVO REQUEST PAYLOAD: ' . wp_json_encode(
-                $payload,
-                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
-            ));
+            //error_log('KREDIVO REQUEST PAYLOAD: ' . wp_json_encode(
+            //    $payload,
+            //    JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
+            //));
 
             // Send data
             $response = wp_remote_post(
@@ -230,7 +230,7 @@ function pse_kredivo_init() {
             );
 
             //2025-02-27 Update: Add logging of what being received
-            error_log('KREDIVO RESPONSE: ' . wp_json_encode($response));
+            //error_log('KREDIVO RESPONSE: ' . wp_json_encode($response));
 
             if ( is_wp_error( $response ) ) {
                 wc_add_notice( 'Kredivo payment error. Please try again.', 'error' );
@@ -239,7 +239,7 @@ function pse_kredivo_init() {
 
             //Obtain response from Kredivo after initial request
             $body = json_decode( wp_remote_retrieve_body( $response ), true );
-            error_log( 'KREDIVO RESPONSE: ' . print_r( $body, true ) ); // Log for error
+            //error_log( 'KREDIVO RESPONSE: ' . print_r( $body, true ) ); // Log for error
             
 
             // 2026-02-05 Update: Store Kredivo transaction state and redirect URL
@@ -312,7 +312,7 @@ function pse_kredivo_handle_callback( WP_REST_Request $request ) {
 
     // Get RAW payload
     $raw = $request->get_body();
-    error_log('KREDIVO RAW CALLBACK: ' . $raw);
+    //error_log('KREDIVO RAW CALLBACK: ' . $raw);
     error_log('KREDIVO BASE URL CHECK: ' . get_kredivo_base_url());
     
     // Decode JSON manually
@@ -324,8 +324,8 @@ function pse_kredivo_handle_callback( WP_REST_Request $request ) {
         return new WP_REST_Response(['error' => 'Invalid JSON'], 400);
     }
 
-    // Parsed snapshot (temporary)
-    error_log('KREDIVO CALLBACK PARSED: ' . json_encode($data));
+    // Log Parsed snapshot
+    //error_log('KREDIVO CALLBACK PARSED: ' . json_encode($data));
 
     // Validate required fields
     if (empty($data['order_id']) || empty($data['transaction_status'])) {
@@ -401,7 +401,7 @@ function pse_kredivo_handle_callback( WP_REST_Request $request ) {
             $body = wp_remote_retrieve_body($response);
 
             error_log('KREDIVO UPDATE HTTP CODE: ' . $code);
-            error_log('KREDIVO UPDATE BODY: ' . $body);
+            //error_log('KREDIVO UPDATE BODY: ' . $body);
 
             $body = json_decode(wp_remote_retrieve_body($response), true);
 

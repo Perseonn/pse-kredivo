@@ -60,9 +60,22 @@ The endpoint is publicly reachable so Kredivo can send notifications to it. Do n
 ## Documentation and implementation notes
 
 - The integration is based on the [Kredivo API documentation](https://doc.kredivo.com/).
-- Only the API operations required by the current checkout and callback flow have been implemented. Other Kredivo API operations are not included.
+- Only the API operations required by the current checkout and callback flow have been implemented. Other Kredivo API under "Additional APIs" are not included.
 - The implementation has evolved through manual changes and backups. The Git history in this repository was reconstructed from those backups; its commits are snapshots of earlier versions, not the original development history.
-- The code includes diagnostic logging added during development. Due to my inexperience at the time, the outgoing request-payload log was implemented without redacting sensitive values. **The current code logs the Kredivo `server_key` as part of that payload.** Callback data is also written to the PHP error log. Treat logs from affected versions as sensitive: do not publish or share them, restrict access to them, and rotate the Kredivo Server Key if the logs may have been exposed. This logging should be redacted or removed before distributing or deploying a revised version.
+
+### Logging
+The code includes diagnostic logging added during development. Due to my inexperience at the time, the outgoing request-payload log was implemented without redacting sensitive values. **The current code has the ability to log the Kredivo `server_key` as part of that payload,** as follows:
+* Line 157 - 161: KREDIVO ITEMS DEBUG → Logs order item details and totals. Customer purchase information isn't necessary in routine production logs.
+* Line 215 - 218: KREDIVO REQUEST PAYLOAD → Critical. Logs the complete request, including the Kredivo server_key, customer details and order information.
+* Line 233: KREDIVO RESPONSE → Logs the complete HTTP response. May contain transaction or redirect information.
+* Line 242: KREDIVO RESPONSE → Logs the decoded response body. Duplicates the previous diagnostic and may expose transaction details.
+* Line 315: KREDIVO RAW CALLBACK → Logs the entire incoming callback, potentially including transaction identifiers and signature-related data.
+* Line 328: KREDIVO CALLBACK PARSED → Logs the decoded callback, with the same exposure risk.
+* Line 404: KREDIVO UPDATE BODY → Logs the complete response body from the transaction update request.
+
+If these logging statements are enabled, treat logs from affected versions as sensitive: do not publish or share them, avoid performing logged tests during store hours, and rotate the Kredivo Server Key if the logs may have been exposed.
+
+Depending on the server configuration, these messages may be recorded in `wp-content/debug.log` when WordPress debugging and debug logging are enabled, or in the PHP error log (such as `php_errorlog`) when PHP error logging is enabled.
 
 ## License
 
