@@ -65,9 +65,9 @@ The endpoint is publicly reachable so Kredivo can send notifications to it. Do n
 
 ### Logging
 The code includes diagnostic logging added during development. Due to my inexperience at the time, the outgoing request-payload log was implemented without redacting sensitive values. **The current code has the ability to log the Kredivo `server_key` as part of that payload,** as follows:
-* Line 157 - 161: KREDIVO ITEMS DEBUG → Logs order item details and totals. Customer purchase information isn't necessary in routine production logs.
-* Line 215 - 218: KREDIVO REQUEST PAYLOAD → Critical. Logs the complete request, including the Kredivo server_key, customer details and order information.
-* Line 233: KREDIVO RESPONSE → Logs the complete HTTP response. May contain transaction or redirect information.
+* Line 157 - 161: KREDIVO ITEMS DEBUG → Logs order item details and totals.
+* Line 215 - 218: KREDIVO REQUEST PAYLOAD → Critical. Logs the complete request, including the Kredivo `server_key`, customer details and order information.
+* Line 233: KREDIVO RESPONSE → Logs the complete HTTP response.
 * Line 242: KREDIVO RESPONSE → Logs the decoded response body. Duplicates the previous diagnostic and may expose transaction details.
 * Line 315: KREDIVO RAW CALLBACK → Logs the entire incoming callback, potentially including transaction identifiers and signature-related data.
 * Line 328: KREDIVO CALLBACK PARSED → Logs the decoded callback, with the same exposure risk.
