@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Custom Kredivo Direct Payment Gateway
  * Description: Custom Kredivo payment gateway using Direct API.
- * Version: 2026-04-21 (Bismillah, I'm not a coder)
+ * Version: 2026-10-20 (Bismillah, I'm not a coder)
  * Author: Perseonn Balthasaar
  */
 
@@ -12,12 +12,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Kredivo environment
-define('KREDIVO_ENV', 'staging'); // change to 'production' later
+define('KREDIVO_ENV', 'production'); // available values are 'production' or 'staging'
 
 if (KREDIVO_ENV === 'staging') {
     define('KREDIVO_API_URL', 'https://staging.kredivo.com/');
 } else {
-    define('KREDIVO_API_URL', 'https://kredivo.com/');
+    define('KREDIVO_API_URL', 'https://api.kredivo.com/');
 }
 
 // Summon the base URL
@@ -63,6 +63,8 @@ function pse_kredivo_init() {
             $this->init_settings();
 
             $this->title = $this->get_option( 'title' );
+            // 2025-10-20 We need description, even if it's empty.
+            $this->description = 'Bayar menggunakan Kredivo. Ikuti petunjuk pembayaran untuk menyelesaikan pesanan Anda.';
             $this->server_key = $this->get_option( 'server_key' );
 
             add_action(
