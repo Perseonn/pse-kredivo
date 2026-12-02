@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Custom Kredivo Direct Payment Gateway
  * Description: Custom Kredivo payment gateway using Direct API.
- * Version: 2026-02-09 (Bismillah, I'm not a coder)
+ * Version: 2026-02-27 (Bismillah, I'm not a coder)
  * Author: Perseonn Balthasaar
  */
 
@@ -94,18 +94,58 @@ function pse_kredivo_init() {
         // Transaction details
         public function get_order_items_for_kredivo( $order ) {
             $items = [];
+            
+            // 2026-02-27 Update: Set item total to 0 for now, as we will calculate it manually
+            $items_total = 0;
 
             foreach ( $order->get_items() as $item ) {
                 $product = $item->get_product();
+                $price    = (int) $order->get_item_total($item, false);
+                $quantity = (int) $item->get_quantity();
 
                 $items[] = [
                     'id'       => (string) $product->get_id(),
                     'name'     => $product->get_name(),
-                    'price'    => (int) $order->get_item_total( $item, false ),
-                    'quantity' => (int) $item->get_quantity(),
+                    'price'    => $price,
+                    'quantity' => $quantity,
                 ];
+                // 2026-02-27 Update: Log the items being sent to Kredivo
+                $items_total += ($price * $quantity);
+
             }
 
+            // 2026-02-27 Update: Add shipping total
+            $shipping_total = (int) $order->get_shipping_total();
+            if ($shipping_total > 0) {
+                $items[] = [
+                    'id'       => 'shipping',
+                    'name'     => 'Shipping',
+                    'price'    => $shipping_total,
+                    'quantity' => 1,
+                ];
+
+                $items_total += $shipping_total;
+            }
+
+            // 2026-02-27 Update: Discount (if used)
+            $discount_total = (int) $order->get_discount_total();
+            if ($discount_total > 0) {
+                $items[] = [
+                    'id'       => 'discount',
+                    'name'     => 'Discount',
+                    'price'    => -$discount_total,
+                    'quantity' => 1,
+                ];
+
+                $items_total -= $discount_total;
+            }
+
+            // 2026-02-27 Update: Log the item total
+            error_log('KREDIVO ITEMS DEBUG: ' . wp_json_encode([
+                'items'       => $items,
+                'items_total' => $items_total,
+                'order_total' => (int) $order->get_total(),
+            ]));
             return $items;
         }
 
@@ -165,6 +205,9 @@ function pse_kredivo_init() {
                 ]
             );
 
+            //2025-02-27 Update: Add logging of what being received
+            error_log('KREDIVO RESPONSE: ' . wp_json_encode($response));
+
             if ( is_wp_error( $response ) ) {
                 wc_add_notice( 'Kredivo payment error. Please try again.', 'error' );
                 return;
@@ -176,7 +219,8 @@ function pse_kredivo_init() {
             
 
             // 2026-02-05 Update: Store Kredivo transaction state and redirect URL
-            $order->update_meta_data('_kredivo_transaction_id', $response['transaction_id']);
+            // 2026-02-27 Update: Transaction ID is not yet available at this stage, so we will store the status only.
+            // $order->update_meta_data('_kredivo_transaction_id', $response['transaction_id']);
             $order->update_meta_data('_kredivo_status', 'PROCESS');
             $order->save();
 
@@ -242,7 +286,7 @@ function pse_kredivo_init() {
 // Handle the callback gateway
 function pse_kredivo_handle_callback( WP_REST_Request $request ) {
 
-    // RAW payload
+    // Get RAW payload
     $raw = $request->get_body();
     error_log('KREDIVO RAW CALLBACK: ' . $raw);
     error_log('KREDIVO BASE URL CHECK: ' . get_kredivo_base_url());
@@ -268,14 +312,20 @@ function pse_kredivo_handle_callback( WP_REST_Request $request ) {
     // Load WooCommerce order
     $order = wc_get_order($data['order_id']);
 
-    //Order not found guard
+    // Order not found guard
     if (!$order) {
         error_log('KREDIVO CALLBACK ERROR: Order not found ' . $data['order_id']);
         //return new WP_REST_Response(['error' => 'Order not found'], 404);
         return new WP_REST_Response(['status' => 'OK'], 200); //2025-02-05 Update: No Retries
     }
 
-    //2025-02-05 Update: Add timeout
+    // 2025-02-27 Update: Store transaction_id if provided
+    if (!empty($data['transaction_id'])) {
+        $order->update_meta_data('_kredivo_transaction_id', $data['transaction_id']);
+        $order->save();
+    }
+
+    // 2025-02-05 Update: Add timeout
     $created = $order->get_date_created();
     if (! $created) {
         error_log('KREDIVO CALLBACK WARNING: Order has no creation date');
