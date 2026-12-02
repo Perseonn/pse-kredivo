@@ -1,4 +1,4 @@
-# PSe Kredivo API Implementation
+# PSe Kredivo WooCommerce Plugin
 
 A custom WooCommerce payment gateway for **Kredivo Direct API**, developed for PS Enterprise.
 
