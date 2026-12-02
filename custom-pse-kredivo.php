@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Custom Kredivo Direct Payment Gateway
  * Description: Custom Kredivo payment gateway using Direct API.
- * Version: 2026-02-06 (Bismillah, I'm not a coder)
+ * Version: 2026-02-09 (Bismillah, I'm not a coder)
  * Author: Perseonn Balthasaar
  */
 
@@ -383,9 +383,22 @@ function pse_kredivo_handle_callback( WP_REST_Request $request ) {
             );
             break;
         
+        //case 'failed':
+        //    $order->update_status('failed', 'Kredivo payment failed.');
+        //    break;
+        
+        // 2026-02-09 Update: case for deny and failed
+        case 'deny':
         case 'failed':
-            $order->update_status('failed', 'Kredivo payment failed.');
-            break;
+            $order->update_status(
+                'failed',
+                'Kredivo payment denied.'
+            );
+
+            // Prevent future retries
+            $order->delete_meta_data('_kredivo_status');
+            $order->save();
+        break;
 
         case 'cancelled':
             $order->update_status('cancelled', 'Kredivo payment cancelled.');
@@ -405,3 +418,21 @@ function pse_kredivo_handle_callback( WP_REST_Request $request ) {
         'message' => 'Order processed'
     ], 200);
 }
+
+// 2025-02-09 Update: intercept the thank you label, please
+add_action('woocommerce_thankyou', function ($order_id) {
+    if (! $order_id) return;
+
+    $order = wc_get_order($order_id);
+    if (! $order) return;
+
+    if ($order->get_payment_method() === 'kredivo' && $order->has_status('failed')) {
+        wc_add_notice(
+            __('Kredivo payment was denied. Please try another payment method.', 'woocommerce'),
+            'error'
+        );
+
+        wp_safe_redirect(wc_get_checkout_url());
+        exit;
+    }
+});
