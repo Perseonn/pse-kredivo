@@ -1,4 +1,4 @@
-# PSe Kredivo
+# PSe Kredivo API Implementation
 
 A custom WooCommerce payment gateway for **Kredivo Direct API**, developed for PS Enterprise.
 
@@ -31,7 +31,7 @@ PHP 7.4 is required because the plugin uses typed class properties.
 
 3. In the WordPress administration panel, go to **Plugins** and activate **Custom Kredivo Direct Payment Gateway**.
 4. Open **WooCommerce → Settings → Payments → Kredivo → Manage**.
-5. Enter the Kredivo Server Key and configure the payment method as required.
+5. Enter the Kredivo Server Key and displayed name on payment page
 
 ## Environment configuration
 
@@ -60,7 +60,7 @@ The endpoint is publicly reachable so Kredivo can send notifications to it. Do n
 ## Documentation and implementation notes
 
 - The integration is based on the [Kredivo API documentation](https://doc.kredivo.com/).
-- Only the API operations required by the current checkout and callback flow have been implemented. Other Kredivo API under "Additional APIs" are not included.
+- Only the API operations required by the current checkout and callback flow have been implemented. Other Kredivo APIs under "Additional APIs" are not included.
 - The implementation has evolved through manual changes and backups. The Git history in this repository was reconstructed from those backups; its commits are snapshots of earlier versions, not the original development history.
 
 ### Logging
