@@ -1,20 +1,69 @@
-# PSe-Kredivo API Implementation
-A private repository of PS Enterprise's implementation of Kredivo API as Woocommerce Plugin
+# PSe Kredivo
 
-## Notice
-This plugin was written back on February 2026 without github, thus only manual backups were kept. The file on this repository has been overwritten from each backups to simulate the changes over time.
+A custom WooCommerce payment gateway for **Kredivo Direct API**, developed for PS Enterprise.
 
-# Usage
-* Put the `custom-pse-kredivo.php` under `wp-content/plugins/custom-pse-kredivo/ustom-pse-kredivo.php`
-* Change the `// Kredivo environment` as needed:
- * `define('KREDIVO_ENV', 'staging'); ` for staging
- * `define('KREDIVO_ENV', 'production'); ` for production
+This plugin integrates Kredivo checkout into WooCommerce and processes payment status notifications through a WordPress REST API callback.
 
-## Wordpress Admin Panel
-* Activate the Plugin `Custom Kredivo Direct Payment Gateway`
-* Credentials must be inputted from Wordpress Admin Panel: Woocommerce ➡️ Payment ➡️ Kredivo (Manage Button)
+## Features
 
-# Documentation
-* Kredivo API was based on [Kredivo Documentation](https://doc.kredivo.com/)
-* Additional APIs are not implemented
-* The entire code should be self documenting, but alas it was written like a caveman.
+- Adds **Kredivo** as a WooCommerce payment method.
+- Supports Kredivo staging and production environments.
+- Sends checkout requests to the Kredivo API.
+- Receives payment status notifications through a REST API callback.
+- Stores the Kredivo transaction ID and updates the corresponding WooCommerce order status.
+
+## Requirements
+
+- WordPress
+- WooCommerce
+- PHP 7.4 or later
+
+PHP 7.4 is required because the plugin uses typed class properties.
+
+## Installation
+
+1. Create a directory named `custom-pse-kredivo` inside `wp-content/plugins/`.
+2. Place `custom-pse-kredivo.php` in that directory. The resulting path should be:
+
+   ```
+   wp-content/plugins/custom-pse-kredivo/custom-pse-kredivo.php
+   ```
+
+3. In the WordPress administration panel, go to **Plugins** and activate **Custom Kredivo Direct Payment Gateway**.
+4. Open **WooCommerce → Settings → Payments → Kredivo → Manage**.
+5. Enter the Kredivo Server Key and configure the payment method as required.
+
+## Environment configuration
+
+The environment is selected in `custom-pse-kredivo.php`:
+
+```php
+define('KREDIVO_ENV', 'production'); // 'production' or 'staging'
+```
+
+Use `staging` for Kredivo's staging environment and `production` for live transactions.
+
+The API base URL is selected automatically based on this constant. The current implementation has the environment hard-coded in the plugin file; it is not configurable from the WooCommerce settings screen.
+
+## Callback endpoint
+
+The plugin registers the following WordPress REST API endpoint:
+
+```
+POST /wp-json/kredivo/v1/callback
+```
+
+This endpoint is supplied to Kredivo as the `push_uri` during checkout. It receives transaction status notifications and uses them to update the associated WooCommerce order.
+
+The endpoint is publicly reachable so Kredivo can send notifications to it. Do not assume that a request reaching this URL is, by itself, proof that a payment is genuine. Review the callback handling and transaction verification logic before deploying modified versions of this plugin.
+
+## Documentation and implementation notes
+
+- The integration is based on the [Kredivo API documentation](https://doc.kredivo.com/).
+- Only the API operations required by the current checkout and callback flow have been implemented. Other Kredivo API operations are not included.
+- The implementation has evolved through manual changes and backups. The Git history in this repository was reconstructed from those backups; its commits are snapshots of earlier versions, not the original development history.
+- The code includes diagnostic logging added during development. Due to my inexperience at the time, the outgoing request-payload log was implemented without redacting sensitive values. **The current code logs the Kredivo `server_key` as part of that payload.** Callback data is also written to the PHP error log. Treat logs from affected versions as sensitive: do not publish or share them, restrict access to them, and rotate the Kredivo Server Key if the logs may have been exposed. This logging should be redacted or removed before distributing or deploying a revised version.
+
+## License
+
+No license has been assigned to this repository. Unless a license is added, all rights are reserved by the copyright holder.
