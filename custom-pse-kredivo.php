@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Custom Kredivo Direct Payment Gateway
  * Description: Custom Kredivo payment gateway using Direct API.
- * Version: 2026-03-16 (Bismillah, I'm not a coder)
+ * Version: 2026-04-21 (Bismillah, I'm not a coder)
  * Author: Perseonn Balthasaar
  */
 
@@ -185,6 +185,17 @@ function pse_kredivo_init() {
                     'order_id' => (string) $order->get_id(),
                     'amount'   => (int) $order->get_total(),
                     'items'    => $this->get_order_items_for_kredivo( $order ),
+                ],
+                
+                //2025-04-21 Update: Add Shipping address, with fallback to billing if shipping is not provided
+                'shipping_address' => [
+                    'first_name'   => $order->get_shipping_first_name() ?: $order->get_billing_first_name(),
+                    'last_name'    => $order->get_shipping_last_name() ?: $order->get_billing_last_name(),
+                    'address'      => $order->get_shipping_address_1(),
+                    'city'         => $order->get_shipping_city(),
+                    'postal_code'  => $order->get_shipping_postcode(),
+                    'phone'        => $order->get_billing_phone(),
+                    'country_code' => 'IDN',
                 ],
 
                 'customer_details' => [
