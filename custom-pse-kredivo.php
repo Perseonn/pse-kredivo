@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Custom Kredivo Direct Payment Gateway
  * Description: Custom Kredivo payment gateway using Direct API.
- * Version: 2026-02-05 (Bismillah, I'm not a coder)
+ * Version: 2026-02-06 (Bismillah, I'm not a coder)
  * Author: Perseonn Balthasaar
  */
 
