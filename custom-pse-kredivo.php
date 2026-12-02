@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Custom Kredivo Direct Payment Gateway
  * Description: Custom Kredivo payment gateway using Direct API.
- * Version: 2026-02-27 (Bismillah, I'm not a coder)
+ * Version: 2026-03-16 (Bismillah, I'm not a coder)
  * Author: Perseonn Balthasaar
  */
 
@@ -115,16 +115,27 @@ function pse_kredivo_init() {
             }
 
             // 2026-02-27 Update: Add shipping total
+            // 2026-03-16 Update: Changed id shipping to shippingfee to match the expected format in Kredivo documentation
             $shipping_total = (int) $order->get_shipping_total();
             if ($shipping_total > 0) {
                 $items[] = [
-                    'id'       => 'shipping',
+                    'id'       => 'shippingfee',
                     'name'     => 'Shipping',
                     'price'    => $shipping_total,
                     'quantity' => 1,
                 ];
-
                 $items_total += $shipping_total;
+            }
+
+            // 2026-03-16 Update: Future Proofing for admin fee
+            foreach ( $order->get_fees() as $fee ) {
+                $items[] = [
+                    'id'       => 'adminfee',
+                    'name'     => $fee->get_name(),
+                    'price'    => (int) $fee->get_total(),
+                    'quantity' => 1,
+                ];
+                $items_total += (int) $fee->get_total();
             }
 
             // 2026-02-27 Update: Discount (if used)
