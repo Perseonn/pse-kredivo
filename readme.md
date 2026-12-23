@@ -78,5 +78,4 @@ If these logging statements are enabled, treat logs from affected versions as se
 Depending on the server configuration, these messages may be recorded in `wp-content/debug.log` when WordPress debugging and debug logging are enabled, or in the PHP error log (such as `php_errorlog`) when PHP error logging is enabled.
 
 ## License
-
-No license has been assigned to this repository. Unless a license is added, all rights are reserved by the copyright holder.
+This project is licensed under the GNU General Public License v2.0 or later (GPL-2.0-or-later). You are free to use, modify, and redistribute this software under the terms of the license. See [LICENSE](LICENSE).
